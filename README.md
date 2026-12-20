@@ -163,3 +163,7 @@ And macOS 26, for the second screen (`CGVirtualDisplay`, an undocumented API):
 - `Sources/LocalCastCore/TestPattern.swift`: the test pattern
 - `Sources/localcast/main.swift`: the command-line tool
 - `Sources/LocalCastApp/`: the menu-bar app; `scripts/build-app.sh` bundles it
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
