@@ -23,6 +23,7 @@ Usage:
   localcast windows
   localcast mirror [--host IP | --name TEXT] [--display N | --window TEXT] [--no-cursor] [--duration N]
                    [--width W --height H] [--fps N] [--bitrate MBPS] [--delay MS]
+                   [--high-profile] [--max-qp N]
                    [--no-audio] [--mute-mac] [--audio-bitrate KBPS] [--audio-source tap|screen] [--verbose]
   localcast extend [--size WxH] [--position SIDE] [--hidpi] [same options as mirror, without --display and --window]
   localcast test-pattern [same options as mirror, without --display and --no-cursor]
@@ -59,12 +60,17 @@ audio-check   Captures the Mac's sound for a few seconds and prints its level, w
   --hidpi     Make the second screen Retina-style (twice the pixels each way): sharper, but
               the TV still only shows what fits its own resolution.
   --width, --height
-              Picture size. Default: the largest picture of the source's shape that fits the
-              TV's screen.
+              Picture size. Default: the largest picture of the source's shape that fits
+              1920x1080. (Set the TV box's own HDMI output to 1080p, or it shrinks the picture.)
   --fps       Frames per second (default 30).
-  --bitrate   Video bitrate in Mbps (default 4).
+  --bitrate   Video bitrate in Mbps (default 8).
   --delay     How far behind live the TV plays, in ms (default 200). Higher survives weaker Wi-Fi.
   --latency   instant (100 ms), balanced (200 ms, default) or smooth (400 ms): the same, by name.
+  --high-profile
+              Encode with H.264 Constrained High instead of Constrained Baseline.
+  --max-qp    The worst quantiser a frame may use (18-30; lower is sharper), so a still screen
+              doesn't settle on a blurry picture. Neither of these two made a visible difference
+              on the Jio box at 1080p; they are there to try on other TVs.
   --fixed-bitrate
               Keep the video bitrate at --bitrate; normally it drops when Wi-Fi struggles and
               climbs back when it recovers.
@@ -98,7 +104,7 @@ struct Options {
     var width: Int?
     var height: Int?
     var fps = 30
-    var bitrateMbps: Double = 4
+    var bitrateMbps: Double = 8
     var delayMs = 200
     var display = 1
     var window: String?
@@ -124,6 +130,8 @@ struct Options {
     var deviceId: String?
     var controlStdin = false
     var adaptive = true
+    var maxQP: Int?
+    var highProfile = false
     var hideNotifications = false
 }
 
@@ -170,6 +178,8 @@ func parseOptions() -> Options {
         case "--width": options.width = Int(number(flag))
         case "--height": options.height = Int(number(flag))
         case "--fps": options.fps = Int(number(flag))
+        case "--max-qp": options.maxQP = Int(number(flag))
+        case "--high-profile": options.highProfile = true
         case "--bitrate": options.bitrateMbps = number(flag)
         case "--delay": options.delayMs = Int(number(flag))
         case "--display": options.display = Int(number(flag))
@@ -552,10 +562,10 @@ func runCast(_ options: Options, aspect: Double, pixelFormat: OSType, defaultDur
         if let width = options.width, let height = options.height {
             size = (width, height)
         } else {
-            size = answer.fittedSize(aspect: aspect) ?? (1280, Int((1280 / aspect / 2).rounded()) * 2)
+            size = MirrorAnswer.fit(aspect: aspect, width: 1920, height: 1080)
         }
         if let w = answer.displayWidth, let h = answer.displayHeight {
-            log("The TV's screen is \(w)×\(h); sending \(size.width)×\(size.height)")
+            log("The TV reports a \(w)×\(h) screen; sending \(size.width)×\(size.height)")
         }
 
         channel.setObservers(onMessage: { message in
@@ -595,7 +605,8 @@ func runCast(_ options: Options, aspect: Double, pixelFormat: OSType, defaultDur
         for sender in senders { sender.start() }
 
         let videoEncoder = try H264Encoder(width: size.width, height: size.height, fps: options.fps, bitrate: bitrate,
-                                           pixelFormat: pixelFormat, log: log) { output in
+                                           pixelFormat: pixelFormat, maxQP: options.maxQP,
+                                           highProfile: options.highProfile, log: log) { output in
             videoSender.send(encodedFrame: output.annexB, isKeyFrame: output.isKeyFrame, captureTime: output.captureTime)
         }
         encoder = videoEncoder

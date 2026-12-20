@@ -50,17 +50,17 @@ swift test
 - `mirror` shows the main display on the TV, with the Mac's sound, until Ctrl-C. Options:
   `--display N` or `--window TEXT` (one window, chosen by app name, title or id, with only its
   app's sound), `--no-cursor`, `--duration`, `--width`/`--height` (default: the largest
-  picture of the display's shape that fits the TV's screen), `--fps`, `--bitrate` (Mbps),
+  picture of the display's shape that fits 1920×1080), `--fps`, `--bitrate` (Mbps, default 8),
   `--delay` (ms), `--no-audio`, `--mute-mac` (sound only on the TV), `--audio-bitrate` (kbps),
-  `--audio-source tap|screen`.
-  It prints stats every 2 seconds.
+  `--audio-source tap|screen`, and two encoder experiments, `--high-profile` and `--max-qp N`
+  (no visible gain on the Jio box). It prints stats every 2 seconds.
 - `extend` makes the TV a second screen, to the right of the main one by default
   (`--position left|right|above|below`), 1280×720 points by default (`--size WxH`,
   `--hidpi` for Retina-style). Drag windows onto it; when it stops, macOS moves them back.
   Same sound and quality options as `mirror`. `screen-check` creates and removes the screen
   without a TV, to check that macOS allows it.
 - `play FILE` plays a video at its own quality: the TV fetches it from the Mac and decodes it
-  itself, so the 720×480 mirroring limit doesn't apply. LocalCast repackages the file once with
+  itself, at the file's own resolution. LocalCast repackages the file once with
   ffmpeg (`brew install ffmpeg`) into a streaming MP4 (video copied untouched, sound as stereo
   AAC, text subtitles as WebVTT) and keeps it in ~/Library/Caches/LocalCast (the newest 5
   videos), then serves it to the TV from a small built-in web server. About 80 s for a 1.5-hour
@@ -114,7 +114,7 @@ without it, because the system does that part.
 | A1 | Cast one window, with only its app's sound | Done, works with the Jio box |
 | A2 | TV as a second screen (a virtual display) | Done, works with the Jio box |
 | A3 | Video files at full quality: the TV fetches the file from the Mac and decodes it itself | Done, works with the Jio box (10-bit HEVC copied untouched) |
-| B1 | Find out whether the box accepts pictures larger than the 720×480 it reports | |
+| B1 | Sharper mirroring: send 1080p, not the 720×480 the box reports | Done: readable text once the box's HDMI output is 1080p |
 | B2 | Adaptive bitrate | Done (on by default in every cast) |
 | B3 | Latency presets (Instant / Balanced / Smooth) and hiding notifications from the TV | Done |
 | C | Menu-bar app: TV list, mode, quality, start and stop, playback controls | Done, tested with the Jio box |
@@ -134,6 +134,10 @@ unmutes them.
   values (as plain RTP suggests) it plays 200 ms of sound and then stalls.
 - It drops a frame's first packet until it has had a Sender Report, so one goes out first.
 
+- It reports a 720×480 screen whatever its HDMI output is, and it accepts and shows a
+  1920×1080 picture anyway, so LocalCast ignores the report. The sharpness limit is the box's
+  own **HDMI resolution** setting: on 480p (as it was set here) everything it shows, mirrored or
+  played, is soft. Set it to 1080p in the box's display settings.
 - Its media player rejects HLS with fMP4 segments (even H.264), but plays a plain MP4 over
   HTTP with byte ranges, including 10-bit HEVC.
 

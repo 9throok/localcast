@@ -112,16 +112,17 @@ public struct MirrorAnswer {
         raw = message
     }
 
-    /// The largest even-sized picture of the given shape that fits the TV's reported screen,
-    /// e.g. 720×406 for 16:9 on a 720×480 screen. Nil when the TV didn't report its screen.
-    public func fittedSize(aspect: Double = 16.0 / 9.0) -> (width: Int, height: Int)? {
-        guard let screenWidth = displayWidth, let screenHeight = displayHeight, screenWidth > 0, screenHeight > 0 else {
-            return nil
-        }
-        var width = Double(screenWidth)
+    /// The largest even-sized picture of the given shape that fits in `width`×`height`,
+    /// e.g. 1662×1080 for a 1512×982 Mac screen in 1920×1080.
+    ///
+    /// Mirroring fits the picture in 1920×1080 rather than in the screen the TV reports: the
+    /// Jio box reports 720×480 whatever its HDMI output is, and a 1080p picture is far sharper
+    /// on it once that output is 1080p.
+    public static func fit(aspect: Double, width maxWidth: Int, height maxHeight: Int) -> (width: Int, height: Int) {
+        var width = Double(maxWidth)
         var height = width / aspect
-        if height > Double(screenHeight) {
-            height = Double(screenHeight)
+        if height > Double(maxHeight) {
+            height = Double(maxHeight)
             width = height * aspect
         }
         func even(_ value: Double) -> Int { Int((value / 2).rounded()) * 2 }

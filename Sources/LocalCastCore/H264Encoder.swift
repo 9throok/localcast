@@ -25,7 +25,12 @@ public final class H264Encoder: @unchecked Sendable {
 
     /// - Parameter pixelFormat: the format of the buffers you will pass in. Others still work,
     ///   but cost a conversion.
+    /// - Parameter maxQP: the worst quantiser a frame may use (lower is sharper, 18–30 is sensible).
+    ///   Keeps text crisp on a still screen, where rate control would otherwise settle on blur.
+    /// - Parameter highProfile: Constrained High instead of Constrained Baseline: CABAC and 8×8
+    ///   transforms, which keep small text sharper at the same bitrate.
     public init(width: Int, height: Int, fps: Int, bitrate: Int, pixelFormat: OSType = kCVPixelFormatType_32BGRA,
+                maxQP: Int? = nil, highProfile: Bool = false,
                 log: @escaping (String) -> Void, onOutput: @escaping (Output) -> Void) throws {
         self.width = width
         self.height = height
@@ -64,8 +69,14 @@ public final class H264Encoder: @unchecked Sendable {
         }
         set(kVTCompressionPropertyKey_RealTime, true)
         // Low-latency mode supports the constrained profiles only.
-        set(kVTCompressionPropertyKey_ProfileLevel,
-            lowLatency ? kVTProfileLevel_H264_ConstrainedBaseline_AutoLevel : kVTProfileLevel_H264_Main_AutoLevel)
+        if highProfile {
+            set(kVTCompressionPropertyKey_ProfileLevel,
+                lowLatency ? kVTProfileLevel_H264_ConstrainedHigh_AutoLevel : kVTProfileLevel_H264_High_AutoLevel)
+        } else {
+            set(kVTCompressionPropertyKey_ProfileLevel,
+                lowLatency ? kVTProfileLevel_H264_ConstrainedBaseline_AutoLevel : kVTProfileLevel_H264_Main_AutoLevel)
+        }
+        if let maxQP { set(kVTCompressionPropertyKey_MaxAllowedFrameQP, NSNumber(value: maxQP)) }
         set(kVTCompressionPropertyKey_AllowFrameReordering, false)
         set(kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: bitrate))
         set(kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: fps))

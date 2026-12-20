@@ -37,7 +37,7 @@ final class CastModel: ObservableObject {
     @AppStorage("muteMac") var muteMac = true
     @AppStorage("hideNotifications") var hideNotifications = false
     @AppStorage("latency") var latency = "balanced"
-    @AppStorage("bitrate") var bitrate = 4.0
+    @AppStorage("bitrate") var bitrate = 8.0
     @AppStorage("extendSize") var extendSize = "1280x720"
     @AppStorage("extendPosition") var extendPosition = "right"
     @AppStorage("audioLanguage") var audioLanguage = "eng"

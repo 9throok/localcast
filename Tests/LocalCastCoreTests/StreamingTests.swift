@@ -153,11 +153,10 @@ private func hex(_ text: String) -> Data {
         #expect(clock.ticks(at: clock.start + 500_000_000, rate: 48_000) == 24_000)
     }
 
-    @Test func fitsSixteenByNineOnTheJioScreen() throws {
-        let answer = try MirrorAnswer(message: ["result": "ok", "answer": [
-            "udpPort": 1, "display": ["dimensions": ["width": 720, "height": 480]],
-        ] as [String: Any]])
-        #expect(answer.fittedSize()! == (720, 406))
+    @Test func fitsThePictureInFullHD() {
+        #expect(MirrorAnswer.fit(aspect: 16.0 / 9.0, width: 1920, height: 1080) == (1920, 1080))
+        #expect(MirrorAnswer.fit(aspect: 1512.0 / 982.0, width: 1920, height: 1080) == (1662, 1080))
+        #expect(MirrorAnswer.fit(aspect: 21.0 / 9.0, width: 1920, height: 1080) == (1920, 822))
     }
 
     @Test func videoOnlyOfferHasOneStream() throws {
