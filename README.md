@@ -7,10 +7,34 @@ nothing leaves your home network.
 It speaks the open Cast protocol Chrome uses for "Cast screen": a TLS control channel on
 port 8009, then an encrypted RTP stream of H.264 video and Opus audio over UDP.
 
+## Install (no building needed)
+
+1. Download **LocalCast-1.0.zip** from the
+   [latest release](https://github.com/9throok/localcast/releases/latest) and double-click
+   it. Drag **LocalCast** into your Applications folder.
+2. Open LocalCast. The first time, macOS stops it, because the app isn't registered with
+   Apple. Click **Done**, then go to **System Settings › Privacy & Security**, scroll down
+   to "LocalCast was blocked", click **Open Anyway** and confirm with your password or
+   Touch ID. (On macOS 14, right-click the app, choose **Open**, then **Open** again.)
+   You only do this once.
+3. A TV icon appears in the menu bar. Click it, pick your TV and a mode, and press start.
+4. macOS asks for permissions the first time they are needed: click **Allow** for the local
+   network, and turn LocalCast on under Screen & System Audio Recording when asked. Then
+   quit LocalCast from its menu and open it again.
+
+You need macOS 14.2 or later, and the Mac and the TV on the same Wi-Fi. It runs on Apple
+Silicon and Intel Macs. Mirror, Window and 2nd screen need nothing else; Video file also
+needs [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`).
+
+For a sharp picture, set your TV box's own **HDMI resolution** to 1080p in its display
+settings; on 480p everything it shows looks soft.
+
 ## The menu-bar app
 
+To build it yourself:
+
 ```sh
-scripts/build-app.sh          # makes build/LocalCast.app
+scripts/build-app.sh          # makes build/LocalCast.app (--release: both Mac types, zipped)
 open build/LocalCast.app      # a TV icon appears in the menu bar
 ```
 
